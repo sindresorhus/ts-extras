@@ -1,3 +1,4 @@
+/* eslint @typescript-eslint/no-deprecated: "off" -- These tests verify that the deprecated `strict` option is still accepted and has no effect. */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Buffer} from 'node:buffer';
@@ -1397,4 +1398,37 @@ test('objectMapValues() types the callback broadly for a keyless object type', (
 		expectTypeOf(key).toEqualTypeOf<string>();
 		return 1;
 	});
+});
+
+test('objectMapValues() gives a readable result for an any value', () => {
+	// Regression guard: `any` took every branch of the result type at once, so the result was a union of an array and a record, and no key could be read from it.
+	const value: any = JSON.parse('{"foo": 1}');
+	const mapped = objectMapValues(value, (item, key) => {
+		expectTypeOf(item).toEqualTypeOf<any>();
+		expectTypeOf(key).toEqualTypeOf<string>();
+		return String(item);
+	});
+
+	expectTypeOf(mapped['foo']).toEqualTypeOf<string | undefined>();
+	assert.equal(mapped['foo'], '1');
+});
+
+test('objectMapValues() preserves array methods through a generic constraint', () => {
+	function joinValues<Items extends readonly number[]>(items: Items) {
+		return objectMapValues(items, String).join(',');
+	}
+
+	assert.equal(joinValues([1, 2]), '1,2');
+});
+
+test('objectMapValues() preserves the mapped element type when an any value is an array', () => {
+	const mapped = objectMapValues(JSON.parse('[1, 2]'), String);
+	expectTypeOf(mapped['length']).toEqualTypeOf<number | string | undefined>();
+	assert.equal(mapped['length'], 2);
+
+	assert.ok(Array.isArray(mapped));
+	assert.deepEqual(mapped.map(item => {
+		expectTypeOf(item).toEqualTypeOf<string>();
+		return item.trim();
+	}), ['1', '2']);
 });

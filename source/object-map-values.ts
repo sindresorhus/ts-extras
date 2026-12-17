@@ -1,5 +1,6 @@
 import type {IsEqual, IsTuple, Simplify} from 'type-fest';
 import type {
+	AnyOnly,
 	ArrayOwnKeys,
 	ArrayEntryKey,
 	ArrayEntryValue,
@@ -183,6 +184,14 @@ objectMapValues(object, (value, key) => {
 @category Improved builtin
 */
 // `_IsStrict` only keeps an explicit third type argument from v1.3.0 compiling, since the option it typed is deprecated.
+// `any` would take every branch of `MappedValues` at once. Give both possible results a string index signature so keys are readable, and keep the array branch so `Array.isArray()` preserves the mapped element type.
+// Checking for `any` inside `MappedValues` would leave the record branch open for a generic array.
+export function objectMapValues<Type extends object, NewValue, _IsStrict extends boolean | undefined = true>(
+	object: Type & AnyOnly<Type>,
+	mapFunction: (value: any, key: string) => NewValue,
+	options?: ObjectMapValuesOptions,
+): Partial<Record<string, NewValue>> | (NewValue[] & Partial<Record<string, NewValue>>);
+
 export function objectMapValues<Type extends object, NewValue, _IsStrict extends boolean | undefined = true>(
 	object: Type,
 	mapFunction: (value: MapFunctionValue<Type>, key: MapFunctionKey<Type>) => NewValue,
