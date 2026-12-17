@@ -245,3 +245,43 @@ test('objectValues() takes a primitive string the way the builtin does', () => {
 	assert.deepEqual(values, ['a', 'b']);
 	assert.deepEqual(objectValues(''), []);
 });
+
+test('objectValues() reports unknown values for a type that declares no keys', () => {
+	const value: object = {a: 1};
+	expectTypeOf(objectValues(value)).toEqualTypeOf<unknown[]>();
+	assert.deepEqual(objectValues(value), [1]);
+
+	const empty: {} = {a: 1};
+	expectTypeOf(objectValues(empty)).toEqualTypeOf<unknown[]>();
+	assert.deepEqual(objectValues(empty), [1]);
+
+	// Such a union member can hold any value too, so it must not disappear into the values of the other member.
+	const mixed = {a: 'x'} as object | {a: number};
+	expectTypeOf(objectValues(mixed)).toEqualTypeOf<unknown[]>();
+	assert.deepEqual(objectValues(mixed), ['x']);
+
+	// A plain function type declares no keys either, but it reports none, the same as `Function`.
+	const callback = () => 1;
+	expectTypeOf(objectValues(callback)).toEqualTypeOf<never[]>();
+	assert.deepEqual(objectValues(callback), []);
+});
+
+test('objectValues() resolves a generic object through its constraint', () => {
+	function values<Type extends Record<string, number>>(object: Type): number[] {
+		return objectValues(object);
+	}
+
+	assert.deepEqual(values({a: 1, b: 2}), [1, 2]);
+});
+
+test('objectValues() needs an explicit type for a generic record', () => {
+	function values<Key extends string>(record: Record<Key, number>): number[] {
+		// @ts-expect-error - TypeScript cannot resolve the value type while the key is generic.
+		const unresolved: number[] = objectValues(record);
+		void unresolved;
+
+		return objectValues<Record<string, number>>(record);
+	}
+
+	assert.deepEqual(values({a: 1}), [1]);
+});

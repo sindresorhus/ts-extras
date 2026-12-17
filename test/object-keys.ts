@@ -176,3 +176,46 @@ test('objectKeys() reports string keys for an any value', () => {
 	expectTypeOf(keys).toEqualTypeOf<string[]>();
 	assert.equal(keys.includes('foo'), true);
 });
+
+test('objectKeys() reports string keys for a type that declares none', () => {
+	// A value narrowed by `typeof value === 'object' && value !== null` has no declared keys, but it can hold any.
+	const value: object = {a: 1};
+	expectTypeOf(objectKeys(value)).toEqualTypeOf<string[]>();
+	assert.deepEqual(objectKeys(value), ['a']);
+
+	const empty: {} = {a: 1};
+	expectTypeOf(objectKeys(empty)).toEqualTypeOf<string[]>();
+	assert.deepEqual(objectKeys(empty), ['a']);
+
+	// Such a union member can hold any key too, so it must not disappear into the keys of the other member.
+	expectTypeOf<ObjectKeys<object | {a: number}>>().toEqualTypeOf<string>();
+
+	// A plain function type declares no keys either, but it reports none, the same as `Function`.
+	const callback = () => 1;
+	expectTypeOf(objectKeys(callback)).toEqualTypeOf<never[]>();
+	assert.deepEqual(objectKeys(callback), []);
+});
+
+test('objectKeys() resolves a generic object through its constraint', () => {
+	function keys<Type extends {a: number; b: number}>(object: Type): Array<'a' | 'b'> {
+		return objectKeys(object);
+	}
+
+	assert.deepEqual(keys({a: 1, b: 2}), ['a', 'b']);
+});
+
+test('objectKeys() reads the keys of a generic record as strings', () => {
+	function keys<Key extends string>(record: Record<Key, number>): string[] {
+		// @ts-expect-error - The keys are not readable as the type parameter.
+		const typedKeys: Key[] = objectKeys(record);
+
+		return typedKeys;
+	}
+
+	function stringKeys<Key extends string>(record: Record<Key, number>): string[] {
+		return objectKeys(record);
+	}
+
+	assert.deepEqual(keys({a: 1}), ['a']);
+	assert.deepEqual(stringKeys({a: 1}), ['a']);
+});

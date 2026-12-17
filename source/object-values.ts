@@ -11,6 +11,10 @@ This is useful since `Object.values()` always returns `T[]`. This function retur
 
 @note A type other than an array, tuple, typed array, `Buffer`, or function resolves to all of its declared members, so the result may include values that `Object.values()` never returns: prototype methods on a class instance, non-enumerable properties (such as `message` on an `Error`), and built-ins that keep their state in internal slots, such as `Date`, `Map`, and `URL`, where the runtime result is `[]`. TypeScript cannot tell these apart from own enumerable properties. A function resolves to only the keys it declares beyond the `Function` interface.
 
+@note A type that declares no keys, such as `object` or `{}`, resolves to `unknown` values, since the value can hold any.
+
+@note For a generic record, such as `Record<K, number>` where `K` is a type parameter, TypeScript cannot resolve the value type. Pass the type explicitly: `objectValues<Record<string, number>>(record)`.
+
 - [TypeScript issues about this](https://github.com/microsoft/TypeScript/pull/12253)
 
 @example

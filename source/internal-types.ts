@@ -162,15 +162,20 @@ type FunctionOwnKeys<Type extends object> = Exclude<keyof Type, keyof Function |
 
 export type OwnEnumerableKeys<Type extends object> = Type extends Function ? FunctionOwnKeys<Type> : keyof Type; // eslint-disable-line @typescript-eslint/no-unsafe-function-type -- Any callable value, which is what `Function` matches.
 
+// `object`, `{}`, and an empty interface declare no keys, so `keyof` is `never`, but the value can hold any key. A type whose only keys are symbols is different: it does declare keys, and `Object.keys()` reports none of them. A function type such as `() => void` has no `keyof` either, but a function reports only the keys it declares, the same as `Function`.
+export type DeclaresNoKeys<Type> = Type extends Function ? false : keyof Type extends never ? true : false; // eslint-disable-line @typescript-eslint/no-unsafe-function-type -- Any callable value, which is what `Function` matches.
+
 // `keyof` a union is the intersection of its members' keys, so the values are gathered one member at a time. Indexing the whole union with that key set gives `unknown`.
 // An empty key set answers `never` explicitly, because indexing a type with it is not `never`: for a type whose only keys are symbols, it gives the symbol index signature's value type, which `Object.values()` never returns.
 // Boundary: values are read through `PresentValues`, so an optional property does not add the `undefined` its `?` implies. `Object.values()` skips an absent key, so that `undefined` is never returned, and keeping it breaks the common `objectValues(partialRecord).reduce((sum, n) => sum + n, 0)`, which v1.3.0 accepted. An explicit `| undefined` is kept, since the property can then really hold `undefined`. Do not read through `Type` directly.
 export type OwnEnumerableValues<Type> = Type extends readonly unknown[] | IndexedCollection
 	? ArrayEntryValue<Type>
 	: Type extends object
-		? [Extract<OwnEnumerableKeys<Type>, string | number>] extends [never]
-			? never
-			: PresentValues<Type>[Extract<OwnEnumerableKeys<Type>, string | number>]
+		? DeclaresNoKeys<Type> extends true
+			? unknown
+			: [Extract<OwnEnumerableKeys<Type>, string | number>] extends [never]
+				? never
+				: PresentValues<Type>[Extract<OwnEnumerableKeys<Type>, string | number>]
 		: never;
 
 // A homomorphic `-?` mapping removes only the `undefined` that optionality adds, and it stays readable for a generic input, which `Required<Type>[keyof Type]` does not.

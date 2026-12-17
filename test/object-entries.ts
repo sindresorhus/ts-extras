@@ -199,3 +199,30 @@ test('objectEntries() reports string keys for an any value', () => {
 	expectTypeOf(entries).toEqualTypeOf<Array<[string, any]>>();
 	assert.deepEqual(entries, [['foo', 1]]);
 });
+
+test('objectEntries() reports string keys and unknown values for a type that declares no keys', () => {
+	const value: object = {a: 1};
+	expectTypeOf(objectEntries(value)).toEqualTypeOf<Array<[string, unknown]>>();
+	assert.deepEqual(objectEntries(value), [['a', 1]]);
+
+	const empty: {} = {a: 1};
+	expectTypeOf(objectEntries(empty)).toEqualTypeOf<Array<[string, unknown]>>();
+	assert.deepEqual(objectEntries(empty), [['a', 1]]);
+
+	// A plain function type declares no keys either, but it reports none, the same as `Function`.
+	const callback = () => 1;
+	expectTypeOf(objectEntries(callback)).toEqualTypeOf<Array<[never, never]>>();
+	assert.deepEqual(objectEntries(callback), []);
+});
+
+test('objectEntries() needs an explicit type for a generic record', () => {
+	function entries<Key extends string>(record: Record<Key, number>): Array<[string, number]> {
+		// @ts-expect-error - TypeScript cannot resolve the value type while the key is generic.
+		const unresolved: Array<[string, number]> = objectEntries(record);
+		void unresolved;
+
+		return objectEntries<Record<string, number>>(record);
+	}
+
+	assert.deepEqual(entries({a: 1}), [['a', 1]]);
+});
