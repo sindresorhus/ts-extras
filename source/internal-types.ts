@@ -75,8 +75,11 @@ export type ArrayEntryValue<Type extends readonly unknown[] | IndexedCollection>
 
 // Shared internal type helpers for isPropertyDefined/isPropertyPresent.
 
-// Proving a property's value must preserve readonly declarations and index signatures, including the string spelling of a numeric key.
-export type ProvedProperty<ObjectValue extends object, Key extends PropertyKey, Value> = Key extends ReadonlyKeysOf<ObjectValue> | `${Extract<ReadonlyKeysOf<ObjectValue>, number>}`
+// A numeric key and its string form name the same property, so readonly keys are compared by their string form, in both directions.
+type PropertyName<Key extends PropertyKey> = Key extends number ? `${Key}` : Key;
+
+// Proving a property's value must preserve readonly declarations and index signatures, including the string spelling of a numeric key. Do not rely on the intersection with the input to keep `readonly`: with TypeScript 7, an intersection property is writable when any member declares it writable.
+export type ProvedProperty<ObjectValue extends object, Key extends PropertyKey, Value> = PropertyName<Key> extends PropertyName<ReadonlyKeysOf<ObjectValue>>
 	? Readonly<Record<Key, Value>>
 	: Record<Key, Value>;
 

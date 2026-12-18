@@ -1070,15 +1070,18 @@ for (const {name, guard} of guards) {
 		const items: Array<{readonly '0': number | undefined}> = [Object.freeze({'0': 1}), Object.freeze({'0': undefined})];
 		const found = items.filter(item => guard(0)(item));
 
+		expectTypeOf(found).toEqualTypeOf<Array<{readonly '0': number | undefined} & {readonly 0: number}>>();
 		expectTypeOf(found[0]![0]).toEqualTypeOf<number>();
-		assert.deepEqual(found, [{'0': 1}]);
 
+		// This must come before `assert.deepEqual()`, which narrows `found` with a writable `'0'` that the closure would see.
 		void function checkReadonly() {
 			// @ts-expect-error - A numeric alias must retain the declared property's readonly modifier.
 			found[0]![0] = 2;
 			// @ts-expect-error - Both spellings still refer to the same readonly property.
 			found[0]!['0'] = 2;
 		};
+
+		assert.deepEqual(found, [{'0': 1}]);
 	});
 }
 
