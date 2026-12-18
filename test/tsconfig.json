@@ -4,6 +4,7 @@
 	"compilerOptions": {
 		"noEmit": true,
 		"types": ["node"],
-		"rootDir": ".."
+		"rootDir": "..",
+		"stableTypeOrdering": true
 	}
 }

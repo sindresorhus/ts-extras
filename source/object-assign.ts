@@ -1,6 +1,5 @@
 // We intentionally use `object` to accept interfaces.
 import type {
-	IsLiteral,
 	ObjectMerge,
 	ReadonlyKeysOf,
 	Simplify,
@@ -39,8 +38,8 @@ type RuntimeObjectAssignSource<Source> = Exclude<Source, NoOpObjectAssignSource>
 // A shared key may be missing from the result when either side declares it optional. Otherwise it is required.
 // Boundary: a key the target covers only through an index signature counts as declared and required, which is how TypeScript already reads it (`record.a` is `number` for a `Record<string, number>`), and what v1.3.0 did. Making it optional gave `objectAssign(record, {a: 1}).a` a type that is less precise than `record.a` before the call, and its `undefined` leaked into the index signature's value type. Like any index signature read, this does not prove the property is there, for example when a class-instance source has the key as a prototype getter. With `noUncheckedIndexedAccess`, the result also reads the key without the `undefined` that reading it from the target adds. Do not make it optional again to fix either case. A key is only shared when both sides spell it the same way, so a source key written as `'0'` against a numeric target key is source-only and optional, like any other unshared key. Type-fest's `ObjectMerge` then matches the two spellings, so the result has the target's key with both value types.
 type SharedOptionalKeys<Target extends object, Source extends object> = {
-	// A broad index-signature key, such as `string`, describes a domain rather than an individual property, so it is never optional here.
-	[Key in Extract<keyof Source, keyof Target>]-?: IsLiteral<Key> extends false
+	// A broad index-signature key, such as `string`, describes a domain rather than an individual property, so it is never optional here. A record over such a key is an index signature, which `{}` satisfies. Do not use type-fest's `IsLiteral` here: in this generic position it makes TypeScript 7 and `--stableTypeOrdering` report "Type instantiation is excessively deep" (#81).
+	[Key in Extract<keyof Source, keyof Target>]-?: {} extends Record<Key, unknown>
 		? never
 		: {} extends Pick<Target, Key>
 			? Key
