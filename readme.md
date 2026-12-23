@@ -27,6 +27,7 @@ import {isDefined} from 'ts-extras';
 
 - [`asWritable`](source/as-writable.ts) - Cast the given value to be [`Writable`](https://github.com/sindresorhus/type-fest/blob/main/source/writable.d.ts).
 - [`objectUpdate`](source/object-update.ts) - Apply a type-checked partial update to an object in place.
+- [`objectPick`](source/object-pick.ts) - Create a new object with only the given keys of an object, with strong typing.
 - [`isEqualType`](source/is-equal-type.ts) - Check if two types are equal at compile time.
 - [`safeCastTo`](source/safe-cast-to.ts) - Constrain a value to the given type safely.
 - [`ObjectKeys`](source/object-keys.ts) - The keys `objectKeys()` reports for a value of the given type.

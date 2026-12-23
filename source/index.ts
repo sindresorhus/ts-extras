@@ -37,6 +37,7 @@ export {objectHasOwn} from './object-has-own.js';
 export {objectKeys} from './object-keys.js';
 export type {ObjectKeys} from './object-keys.js';
 export {objectMapValues} from './object-map-values.js';
+export {objectPick} from './object-pick.js';
 export {objectUpdate} from './object-update.js';
 export {objectValues} from './object-values.js';
 export {mapHas} from './map-has.js';
