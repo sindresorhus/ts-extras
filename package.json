@@ -1,6 +1,6 @@
 {
 	"name": "ts-extras",
-	"version": "3.0.2",
+	"version": "3.1.0",
 	"description": "Essential utilities for TypeScript projects",
 	"license": "MIT",
 	"repository": "sindresorhus/ts-extras",
